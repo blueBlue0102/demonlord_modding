@@ -31,9 +31,6 @@ namespace SlimeKingGuard
         /// <summary>已經處理過的單位，避免重複掛能力與訂閱事件</summary>
         private readonly HashSet<UnitObject> _guarded = new HashSet<UnitObject>();
 
-        /// <summary>受傷事件計數（測試用日誌）</summary>
-        private int _hurtCount;
-
         public override void OnModLoaded()
         {
             Log("史萊姆王守護 Mod 載入完成。");
@@ -81,7 +78,6 @@ namespace SlimeKingGuard
                     GivePermanentInvincible(unit);
                     AddExtraSkills(unit);
 
-                    _hurtCount = 0;
                     var king = unit;
                     king.OnHurt += _ => OnKingHurt(king);
                 }
@@ -139,12 +135,8 @@ namespace SlimeKingGuard
             var bo = BattleObject.Instance;
             if (bo == null) return;
 
-            int burned = BurnEnemiesNear(bo.enemyObjects, king.unitPos, bo.burnTime)
-                       + BurnEnemiesNear(bo.enemy2Objects, king.unitPos, bo.burnTime);
-
-            _hurtCount++;
-            if (_hurtCount <= 30)
-                Log($"史萊姆王受傷事件 #{_hurtCount}（HP {king.unitHP}/{king.unitHPMAX}），點燃 {burned} 個敵人");
+            BurnEnemiesNear(bo.enemyObjects, king.unitPos, bo.burnTime);
+            BurnEnemiesNear(bo.enemy2Objects, king.unitPos, bo.burnTime);
         }
 
         private static int BurnEnemiesNear(List<UnitObject>? enemies, Vector2Int center, int duration)
