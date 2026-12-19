@@ -64,7 +64,7 @@ skill 會自動辨識你的意圖，並提供對應的檔案結構、程式碼�
 
 ## 2. Mod 資料夾基礎結構
 
-- [你可以在這裡看到一個簡單的 MOD 範例](./TestModExample)
+- [你可以在這裡看到一個簡單的 MOD 範例](./example/TestModExample)
   
 一個完整的 Mod 資料夾通常如下：
 
@@ -256,7 +256,7 @@ MyAbilityMod/
 例如：修改初始數值、呼叫現有方法、擴充部分遊戲行為……
 
 > **進階範例：自訂武器 Mod**  
-> 如果你想建立自帶技能、專屬能力、獨立精靈圖的完整自訂武器，可以參考 [WeaponModExample](./WeaponModExample)。  
+> 如果你想建立自帶技能、專屬能力、獨立精靈圖的完整自訂武器，可以參考 [WeaponModExample](./example/WeaponModExample)。  
 > 這個範例展示了如何使用 `WeaponModAPI` 註冊武器、實作武器鉤子、設定攻擊範圍、建立武器專屬能力等進階用法。
 
 ### 5.1 資料夾結構
@@ -361,7 +361,7 @@ MyCodeMod.dll
 
 ### 6.2 完整範例
 
-[WeaponModExample](./WeaponModExample) 提供了一個完整的蓄能砲武器範例，包含：
+[WeaponModExample](./example/WeaponModExample) 提供了一個完整的蓄能砲武器範例，包含：
 
 - 武器註冊與技能系統
 - 生命週期鉤子實作（精靈圖切換、傷害加成）
@@ -369,7 +369,7 @@ MyCodeMod.dll
 - 武器專屬能力（射程+1、最大蓄能層數+1）
 - 完整的目錄結構和編譯說明
 
-詳見 [WeaponModExample/README_WeaponMod.md](./WeaponModExample/README_WeaponMod.md)
+詳見 [WeaponModExample/README_WeaponMod.md](./example/WeaponModExample/README_WeaponMod.md)
 
 ### 6.3 核心 API
 
@@ -454,7 +454,7 @@ WeaponModExample/
 ### 6.5 建議做法
 
 1. **武器 ID 使用 ≥ 1320**：避免與原版武器（1300-1318）衝突
-2. **參考完整範例**：[WeaponModExample](./WeaponModExample) 包含所有必要的程式碼和設定
+2. **參考完整範例**：[WeaponModExample](./example/WeaponModExample) 包含所有必要的程式碼和設定
 3. **先在本機測試**：將 Mod 放到 `LocalMods/` 測試，確認無誤後再發布到工作坊
 4. **查看日誌**：遊戲日誌位於 `AppData\LocalLow\YuWave\DemonLordJustABlock\Player.log`，可用於除錯
 

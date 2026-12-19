@@ -40,7 +40,7 @@ You can **enable / disable** each Mod in the in-game **Mods** menu.
 
 ## 2. Basic Mod Folder Structure
 
-- [You can see a simple Mod example here](./TestModExample)
+- [You can see a simple Mod example here](./example/TestModExample)
 
 A complete Mod folder usually looks like this:
 
@@ -232,7 +232,7 @@ A Code Mod allows you to write your own logic in C# and execute it at specific t
 For example: modifying initial values, calling existing methods, expanding some gameplay behavior, and so on.
 
 > **Advanced Example: Custom Weapon Mod**  
-> If you want to create a complete custom weapon with its own skill, exclusive abilities, and independent sprites, refer to [WeaponModExample](./WeaponModExample).  
+> If you want to create a complete custom weapon with its own skill, exclusive abilities, and independent sprites, refer to [WeaponModExample](./example/WeaponModExample).  
 > This example demonstrates how to use `WeaponModAPI` to register weapons, implement weapon hooks, configure attack ranges, create weapon-exclusive abilities, and other advanced techniques.
 
 ### 5.1 Folder Structure
@@ -335,7 +335,7 @@ Custom Weapon Mods are an advanced application of Code Mods, allowing you to cre
 
 ### 6.2 Complete Example
 
-[WeaponModExample](./WeaponModExample) provides a complete charge cannon weapon example, including:
+[WeaponModExample](./example/WeaponModExample) provides a complete charge cannon weapon example, including:
 
 - Weapon registration and skill system
 - Lifecycle hook implementation (sprite switching, damage bonus)
@@ -343,7 +343,7 @@ Custom Weapon Mods are an advanced application of Code Mods, allowing you to cre
 - Weapon-exclusive abilities (range +1, max charge layers +1)
 - Complete directory structure and compilation instructions
 
-See [WeaponModExample/README_WeaponMod.md](./WeaponModExample/README_WeaponMod.md) for details
+See [WeaponModExample/README_WeaponMod.md](./example/WeaponModExample/README_WeaponMod.md) for details
 
 ### 6.3 Core API
 
@@ -428,7 +428,7 @@ WeaponModExample/
 ### 6.5 Best Practices
 
 1. **Use weapon ID ≥ 1320**: Avoid conflicts with vanilla weapons (1300-1318)
-2. **Refer to the complete example**: [WeaponModExample](./WeaponModExample) contains all necessary code and configuration
+2. **Refer to the complete example**: [WeaponModExample](./example/WeaponModExample) contains all necessary code and configuration
 3. **Test locally first**: Place the Mod in `LocalMods/` for testing before publishing to the Workshop
 4. **Check logs**: Game logs are located at `AppData\LocalLow\YuWave\DemonLordJustABlock\Player.log` for debugging
 
