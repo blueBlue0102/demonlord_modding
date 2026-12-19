@@ -14,6 +14,8 @@
 
 - 程式 Mod 的原始碼專案在 `*Project/`，Mod 資料夾內另有 `.cs` 副本與建置好的 DLL。改動原始碼後要同步 `.cs` 副本，並提醒使用者重新建置 DLL。
 - `.csproj` 以相對路徑參考 repo 外的遊戲 DLL，本機可能不存在；無法建置時告知使用者，不要擅自修改 HintPath。
+- 部署 Mod 到遊戲用 `scripts/deploy-mod.ps1 <Mod資料夾名>`：會建置、同步 `.cs` 副本與 DLL、清空並重新複製到 LocalMods。遊戲執行中時 DLL 被鎖住，腳本會停止，請使用者先關遊戲。加 `-NoBuild` 只部署現有 DLL。
+- 範例專案放在 `example/`，僅供參考，不需要部署。
 
 ## Git
 
