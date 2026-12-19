@@ -9,6 +9,7 @@ namespace SlimeKingGuard
     /// 1. 一出現就給予永久無敵（回合數極大的 InvincibleBuff，並隱藏倒數數字）；
     /// 2. 受傷時點燃周圍的「敵人」（自訂邏輯，不會燒到玩家與友方）；
     /// 3. 掛上 19501：受傷時隨機落下 15 道閃電（本 Mod 的 AbilityConfigs/ModSkillConfigs.csv）。
+    /// 4. 有敵人時每回合攻擊一次或朝最近的敵人走一格（SlimeKingChaser）。
     /// 血量維持原版，不會自動回血。
     /// </summary>
     public class Main : SimpleModBehaviour
@@ -34,6 +35,9 @@ namespace SlimeKingGuard
         /// <summary>已經處理過的單位，避免重複掛能力與訂閱事件</summary>
         private readonly HashSet<UnitObject> _guarded = new HashSet<UnitObject>();
 
+        /// <summary>本關史萊姆王的戰鬥行為</summary>
+        private readonly List<SlimeKingChaser> _chasers = new List<SlimeKingChaser>();
+
         public override void OnModLoaded()
         {
             Log("史萊姆王守護 Mod 載入完成。");
@@ -44,6 +48,7 @@ namespace SlimeKingGuard
         {
             BattleObject.OnLevelStart -= OnLevelStart;
             _guarded.Clear();
+            _chasers.Clear();
             Log("史萊姆王守護 Mod 已卸載。");
         }
 
@@ -51,6 +56,7 @@ namespace SlimeKingGuard
         {
             // 換關時清掉舊的單位參考
             _guarded.Clear();
+            _chasers.Clear();
         }
 
         private void Update()
@@ -67,6 +73,8 @@ namespace SlimeKingGuard
             Guard(bo.otherObjects);
             Guard(bo.bossObjects);
             Guard(bo.enemyObjects);
+
+            foreach (var chaser in _chasers) chaser.Tick(bo);
         }
 
         private void Guard(List<UnitObject>? units)
@@ -86,6 +94,8 @@ namespace SlimeKingGuard
 
                     var king = unit;
                     king.OnHurt += _ => OnKingHurt(king);
+
+                    if (unit is UnitObjectAbility ability) _chasers.Add(new SlimeKingChaser(ability, BattleObject.Instance.currentTurn, Log));
                 }
             }
         }

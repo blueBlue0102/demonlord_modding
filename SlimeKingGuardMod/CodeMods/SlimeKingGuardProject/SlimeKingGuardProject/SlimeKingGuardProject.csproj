@@ -25,6 +25,10 @@
         <HintPath>$(GameManagedDir)UnityEngine.CoreModule.dll</HintPath>
         <Private>false</Private>
       </Reference>
+      <Reference Include="DOTween">
+        <HintPath>$(GameManagedDir)DOTween.dll</HintPath>
+        <Private>false</Private>
+      </Reference>
     </ItemGroup>
 
 </Project>
