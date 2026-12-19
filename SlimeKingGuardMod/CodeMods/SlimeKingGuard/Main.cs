@@ -6,9 +6,10 @@ namespace SlimeKingGuard
     /// <summary>
     /// 史萊姆王守護 Mod 入口
     /// 史萊姆島事件中要保護的史萊姆王（單位 1131「史莱姆王战斗」）：
-    /// 1. 保留原本的血量上限，每幀把血量補滿，傷害不會累積（不死）；
-    /// 2. 掛上 9302 復仇屏障：受傷後無敵 8 回合；
-    /// 3. 受傷時點燃周圍的「敵人」（自訂邏輯，不會燒到玩家與友方）。
+    /// 1. 一出現就給予永久無敵（回合數極大的 InvincibleBuff）；
+    /// 2. 受傷時點燃周圍的「敵人」（自訂邏輯，不會燒到玩家與友方）；
+    /// 3. 掛上 19501：受傷時隨機落下 15 道閃電（本 Mod 的 AbilityConfigs/ModSkillConfigs.csv）。
+    /// 血量維持原版，不會自動回血。
     /// </summary>
     public class Main : SimpleModBehaviour
     {
@@ -17,9 +18,12 @@ namespace SlimeKingGuard
 
         /// <summary>
         /// 額外掛給史萊姆王的能力 ID（能力表 SkillConfigs）：
-        /// 9302 復仇屏障：受傷後無敵 8 回合
+        /// 19501 史萊姆王閃電反擊：受傷時隨機落下 15 道閃電（本 Mod 的 ModSkillConfigs.csv）
         /// </summary>
-        private static readonly int[] ExtraSkillIds = { 9302 };
+        private static readonly int[] ExtraSkillIds = { 19501 };
+
+        /// <summary>永久無敵的回合數（夠大即可視為永久）</summary>
+        private const int PermanentInvincibleTurns = 99999;
 
         /// <summary>燃燒反擊範圍（以史萊姆王為中心的方形格數）</summary>
         private const int BurnRange = 4;
@@ -32,7 +36,7 @@ namespace SlimeKingGuard
 
         public override void OnModLoaded()
         {
-            Log("史萊姆王守護 Mod 載入完成，1131 史萊姆王將會無敵。");
+            Log("史萊姆王守護 Mod 載入完成。");
             BattleObject.OnLevelStart += OnLevelStart;
         }
 
@@ -71,18 +75,36 @@ namespace SlimeKingGuard
                 var unit = units[i];
                 if (unit == null || unit.hasDead || unit.unitType != SlimeKingUnitType) continue;
 
-                // 保留原本的血量上限，只補滿血量
-                if (unit.unitHP < unit.unitHPMAX) unit.unitHP = unit.unitHPMAX;
-
                 if (_guarded.Add(unit))
                 {
-                    Log($"找到史萊姆王（{SlimeKingUnitType}），已設為不死。HP={unit.unitHP}/{unit.unitHPMAX}，陣營={unit.unitCamp}");
+                    Log($"找到史萊姆王（{SlimeKingUnitType}）。HP={unit.unitHP}/{unit.unitHPMAX}，陣營={unit.unitCamp}");
+                    GivePermanentInvincible(unit);
                     AddExtraSkills(unit);
 
                     _hurtCount = 0;
                     var king = unit;
                     king.OnHurt += _ => OnKingHurt(king);
                 }
+            }
+        }
+
+        /// <summary>給予永久無敵狀態</summary>
+        private void GivePermanentInvincible(UnitObject unit)
+        {
+            if (unit.buffManager == null)
+            {
+                Log("史萊姆王沒有狀態管理器，無法給予無敵。");
+                return;
+            }
+
+            try
+            {
+                unit.buffManager.AddBuff(new InvincibleBuff(unit, PermanentInvincibleTurns));
+                Log($"已給予永久無敵（{PermanentInvincibleTurns} 回合），目前是否無敵={unit.buffManager.HasBuff(BuffType.Invincible)}");
+            }
+            catch (System.Exception e)
+            {
+                Log($"給予無敵失敗：{e.Message}");
             }
         }
 
