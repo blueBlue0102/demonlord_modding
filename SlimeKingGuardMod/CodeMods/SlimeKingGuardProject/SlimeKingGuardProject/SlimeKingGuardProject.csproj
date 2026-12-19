@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      遊戲 DLL 目錄：預設沿用 repo 慣例的相對路徑。
+      本機路徑不同時，在 repo 根目錄建立 LocalPaths.props（不進 git）覆寫 GameManagedDir。
+    -->
+    <Import Project="$(MSBuildThisFileDirectory)..\..\..\..\LocalPaths.props"
+            Condition="Exists('$(MSBuildThisFileDirectory)..\..\..\..\LocalPaths.props')" />
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <LangVersion>9</LangVersion>
+        <Nullable>enable</Nullable>
+        <AssemblyName>SlimeKingGuard</AssemblyName>
+        <RootNamespace>SlimeKingGuard</RootNamespace>
+        <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\..\Cardventure\Build\DemonLordJustABlock_Data\Managed\</GameManagedDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Reference Include="Assembly-CSharp">
+        <HintPath>$(GameManagedDir)Assembly-CSharp.dll</HintPath>
+        <Private>false</Private>
+      </Reference>
+      <Reference Include="UnityEngine.CoreModule">
+        <HintPath>$(GameManagedDir)UnityEngine.CoreModule.dll</HintPath>
+        <Private>false</Private>
+      </Reference>
+    </ItemGroup>
+
+</Project>
