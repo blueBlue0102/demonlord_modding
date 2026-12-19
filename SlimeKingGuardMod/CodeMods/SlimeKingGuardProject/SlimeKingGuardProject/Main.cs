@@ -6,10 +6,10 @@ namespace SlimeKingGuard
     /// <summary>
     /// 史萊姆王守護 Mod 入口
     /// 史萊姆島事件中要保護的史萊姆王（單位 1131「史莱姆王战斗」）：
-    /// 1. 一出現就給予永久無敵（回合數極大的 InvincibleBuff，並隱藏倒數數字）；
+    /// 1. 一出現就給予永久無敵（PermanentInvincibleBuff）；
     /// 2. 受傷時點燃周圍的「敵人」（自訂邏輯，不會燒到玩家與友方）；
     /// 3. 掛上 19501：受傷時隨機落下 15 道閃電（本 Mod 的 AbilityConfigs/ModSkillConfigs.csv）。
-    /// 4. 有敵人時每回合攻擊一次或朝最近的敵人走一格（SlimeKingChaser）。
+    /// 4. 有敵人時每回合橫掃周圍 8 格或朝最近的敵人走一格（SlimeKingChaser）。
     /// 血量維持原版，不會自動回血。
     /// </summary>
     public class Main : SimpleModBehaviour
@@ -25,9 +25,6 @@ namespace SlimeKingGuard
         /// 19501 史萊姆王閃電反擊：受傷時隨機落下 15 道閃電（本 Mod 的 ModSkillConfigs.csv）
         /// </summary>
         private static readonly int[] ExtraSkillIds = { 19501 };
-
-        /// <summary>永久無敵的回合數（夠大即可視為永久）</summary>
-        private const int PermanentInvincibleTurns = 99999;
 
         /// <summary>燃燒反擊範圍（以史萊姆王為中心的方形格數）</summary>
         private const int BurnRange = 4;
@@ -111,36 +108,12 @@ namespace SlimeKingGuard
 
             try
             {
-                var buff = new InvincibleBuff(unit, PermanentInvincibleTurns);
-                unit.buffManager.AddBuff(buff);
-                Log($"已給予永久無敵（{PermanentInvincibleTurns} 回合），目前是否無敵={unit.buffManager.HasBuff(BuffType.Invincible)}");
-                HideInvincibleCountdown(buff);
+                bool hasEffect = PermanentInvincibleBuff.Give(unit);
+                Log($"已給予永久無敵，目前是否無敵={unit.buffManager.HasBuff(BuffType.Invincible)}，特效={hasEffect}");
             }
             catch (System.Exception e)
             {
                 Log($"給予無敵失敗：{e.Message}");
-            }
-        }
-
-        /// <summary>隱藏無敵狀態的倒數數字，保留無敵特效；失敗時只是照常顯示數字，不影響無敵</summary>
-        private void HideInvincibleCountdown(InvincibleBuff buff)
-        {
-            const System.Reflection.BindingFlags flags =
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-
-            // 這些欄位不一定公開，用反射讀取
-            var node = typeof(InvincibleBuff).GetField("invincibleNode", flags)?.GetValue(buff) as BuffTextNode;
-            var text = node == null ? null : typeof(BuffTextNode).GetField("buffText", flags)?.GetValue(node) as Behaviour;
-
-            if (text != null)
-            {
-                // 只關文字元件；關掉整個 GameObject 會連無敵特效一起消失
-                text.enabled = false;
-                Log("已隱藏無敵倒數數字。");
-            }
-            else
-            {
-                Log("找不到無敵倒數數字，無法隱藏。");
             }
         }
 

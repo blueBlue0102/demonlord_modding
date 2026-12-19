@@ -8,7 +8,7 @@ namespace SlimeKingGuard
 {
     /// <summary>
     /// 史萊姆王的戰鬥行為。場上有敵人時接管原本的行動，每回合擇一執行：
-    /// 敵人在上下左右相鄰格就攻擊，否則繞過障礙朝最近（依步行距離）的敵人走一格。
+    /// 敵人在上下左右相鄰格就橫掃周圍 8 格，否則繞過障礙朝最近（依步行距離）的敵人走一格。
     /// 場上沒有敵人時還原，交回原本的行為。
     /// </summary>
     public class SlimeKingChaser
@@ -21,6 +21,9 @@ namespace SlimeKingGuard
 
         /// <summary>攻擊動畫等待上限（秒），避免沒收到結束通知而卡住</summary>
         private const float AttackTimeout = 1f;
+
+        /// <summary>橫掃水花的顯示時間（秒）</summary>
+        private const float SplashDuration = 1f;
 
         private readonly UnitObjectAbility _king;
         private readonly Action<string> _log;
@@ -35,6 +38,9 @@ namespace SlimeKingGuard
 
         /// <summary>發生例外後停用，避免每幀重複出錯</summary>
         private bool _disabled;
+
+        /// <summary>特效播放失敗後停用，不影響攻擊</summary>
+        private bool _effectDisabled;
 
         // 接管前的原始設定，場上沒有敵人時還原
         private bool _takenOver;
@@ -105,13 +111,58 @@ namespace SlimeKingGuard
             foreach (var dir in Directions)
             {
                 if (!HasTarget(bo, targets, _king.unitPos + dir)) continue;
-                Attack(dir);
+                Sweep(bo, targets, dir);
                 return;
             }
 
             var step = FindStep(bo, lattice, targets);
             if (step != Vector2Int.zero)
                 _king.MoveToPos(step, 1, 1f, default, "move", "default");
+        }
+
+        /// <summary>橫掃：正面用原本的攻擊，周圍 8 格的其他敵人各受到一次等同攻擊力的傷害</summary>
+        private void Sweep(BattleObject bo, HashSet<UnitObject> targets, Vector2Int dir)
+        {
+            // 正面的敵人由 Attack 造成傷害，排除以免打兩次；占多格的單位也只算一次
+            var front = UnitsAt(bo, _king.unitPos + dir);
+            var others = new HashSet<UnitObject>();
+            for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                    if (x != 0 || y != 0)
+                        others.UnionWith(UnitsAt(bo, _king.unitPos + new Vector2Int(x, y)).Where(targets.Contains));
+            others.ExceptWith(front);
+
+            Attack(dir);
+            PlaySplash();
+
+            foreach (var enemy in others)
+                if (!enemy.hasDead) enemy.TakeDamage(_king.unitAtk, _king);
+        }
+
+        /// <summary>在周圍 8 格播放遊戲內建的水花特效</summary>
+        private void PlaySplash()
+        {
+            if (_effectDisabled) return;
+
+            try
+            {
+                var lattice = SingletonData<LatticeObject>.Instance;
+                var prefab = PrefabManager.Instance.waterEffect;
+
+                for (int x = -1; x <= 1; x++)
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        var cell = _king.unitPos + new Vector2Int(x, y);
+                        if ((x == 0 && y == 0) || !lattice.CheckInMap(cell)) continue;
+                        EffectManager.Instance.PlayEffect("SlimeKingSweepSplash", prefab, SplashDuration,
+                            null, lattice.GetWorldPosition(cell));
+                    }
+            }
+            catch (Exception e)
+            {
+                _effectDisabled = true;
+                _log($"水花特效播放失敗，本關停用：{e}");
+            }
         }
 
         private void Attack(Vector2Int dir)
