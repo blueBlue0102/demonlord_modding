@@ -22,8 +22,8 @@ namespace SlimeKingGuard
         /// <summary>攻擊動畫等待上限（秒），避免沒收到結束通知而卡住</summary>
         private const float AttackTimeout = 1f;
 
-        /// <summary>橫掃水花的顯示時間（秒）</summary>
-        private const float SplashDuration = 1f;
+        /// <summary>橫掃特效的顯示時間（秒）</summary>
+        private const float SweepEffectDuration = 1f;
 
         private readonly UnitObjectAbility _king;
         private readonly Action<string> _log;
@@ -133,35 +133,35 @@ namespace SlimeKingGuard
             others.ExceptWith(front);
 
             Attack(dir);
-            PlaySplash();
+            PlaySweepEffect();
 
             foreach (var enemy in others)
                 if (!enemy.hasDead) enemy.TakeDamage(_king.unitAtk, _king);
         }
 
-        /// <summary>在周圍 8 格播放遊戲內建的水花特效</summary>
-        private void PlaySplash()
+        /// <summary>在周圍 8 格播放遊戲內建的打擊特效；播放失敗不影響攻擊</summary>
+        private void PlaySweepEffect()
         {
             if (_effectDisabled) return;
 
             try
             {
                 var lattice = SingletonData<LatticeObject>.Instance;
-                var prefab = PrefabManager.Instance.waterEffect;
+                var prefab = PrefabManager.Instance.pengEffectPrefab;
 
                 for (int x = -1; x <= 1; x++)
                     for (int y = -1; y <= 1; y++)
                     {
                         var cell = _king.unitPos + new Vector2Int(x, y);
                         if ((x == 0 && y == 0) || !lattice.CheckInMap(cell)) continue;
-                        EffectManager.Instance.PlayEffect("SlimeKingSweepSplash", prefab, SplashDuration,
+                        EffectManager.Instance.PlayEffect("SlimeKingSweepHit", prefab, SweepEffectDuration,
                             null, lattice.GetWorldPosition(cell));
                     }
             }
             catch (Exception e)
             {
                 _effectDisabled = true;
-                _log($"水花特效播放失敗，本關停用：{e}");
+                _log($"橫掃特效播放失敗，本關停用：{e}");
             }
         }
 
